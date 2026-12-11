@@ -1,13 +1,14 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>18 · Selecting independent SNPs | UCE Tutorial</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/css/theme-soft.css">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&amp;family=Inter:wght@400;500&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="../../assets/css/theme-soft.css" rel="stylesheet"/>
 <style>
 .lesson-page{max-width:980px;margin:0 auto;padding:128px 28px 78px}
 .breadcrumb{margin-bottom:28px;font:500 .86rem/1.4 "Inter",sans-serif;color:#64748B}
@@ -52,22 +53,17 @@
 @media(max-width:650px){.explain{grid-template-columns:1fr}.explain div{border-bottom:0}.explain .term{padding-bottom:4px}.explain .desc{padding-top:4px;border-bottom:1px solid rgba(23,34,49,.07)}.lesson-nav{flex-direction:column}}
 </style>
 </head>
-
 <body>
 <main class="lesson-page">
-
 <div class="breadcrumb"><a href="index.html">UCE Tutorial</a> / Population Genomics / Selecting independent SNPs</div>
-
 <header class="lesson-head">
-  <div class="eyebrow">Part III · Population Genomics · Step 06</div>
-  <h1>Selecting independent SNPs</h1>
-  <p>Reduce locus-level dependence in a filtered UCE SNP dataset by selecting one reproducible SNP from each informative UCE locus. The resulting marker set is intentionally conservative and is suitable for downstream population-structure analyses such as PCA, DAPC and ancestry inference.</p>
+<div class="eyebrow">Part III · Population Genomics · Step 06</div>
+<h1>Selecting independent SNPs</h1>
+<p>Reduce locus-level dependence in a filtered UCE SNP dataset by selecting one reproducible SNP from each informative UCE locus. The resulting marker set is intentionally conservative and is suitable for downstream population-structure analyses such as PCA, DAPC and ancestry inference.</p>
 </header>
-
 <section class="lesson-section">
 <h2>Objective</h2>
 <p>After variant filtering, a UCE dataset can still contain many SNPs from the same captured locus. Treating every one of those variants as an independent marker gives highly variable loci more weight than loci containing only a few SNPs and may violate assumptions made by downstream structure analyses.</p>
-
 <div class="file-tree"><pre>quality-controlled SNP dataset
         ↓
 many SNPs can occur within the same UCE
@@ -79,30 +75,22 @@ choose one SNP from each locus
 approximately independent marker dataset
         ↓
 PCA / DAPC / ancestry analyses</pre></div>
-
 <div class="callout"><strong>One SNP per UCE is conservative, not magical</strong>
 <p>Choosing one SNP per UCE removes within-locus clustering of variants and prevents highly polymorphic loci from dominating the analysis. It does not prove that all retained markers are in complete linkage equilibrium, because different UCE loci can still show biological or statistical association. The strategy is therefore best described as reducing locus-level dependence.</p></div>
 </section>
-
 <section class="lesson-section">
 <h2>1. Input dataset</h2>
-<p>The starting point is the final quality-controlled SNP VCF from the previous module. In the validated example, the core dataset contained 34 samples and 28,383 SNPs after genotype, sample, site-missingness and MAF filtering.</p>
-
-<div class="code-block"><pre>FILTERED_VCF="$SNP_CALLING/core_34_DP3_GQ20_miss20_MAF05.vcf.gz"</pre></div>
-
+<p>Use the final quality-controlled SNP VCF produced by the previous module. Confirm the retained samples and SNP records before selecting one variant per locus.</p>
+<div class="code-block"><pre>FILTERED_VCF="$SNP_CALLING/core_DP3_GQ20_miss20_MAF05.vcf.gz"</pre></div>
 <p>Confirm the number of retained samples and SNP records before reducing the marker set:</p>
-
 <div class="code-block"><pre>bcftools query -l "$FILTERED_VCF" | wc -l
 bcftools index -n "$FILTERED_VCF"</pre></div>
-
-<div class="callout"><strong>Validated example</strong>
-<p>The tutorial workflow reached 34 core samples and 28,383 filtered SNPs at this point. Your own counts will depend on sequencing depth, taxonomic divergence, sample size and filtering thresholds.</p></div>
+<div class="callout"><strong>Dataset-dependent result</strong>
+<p>The number of retained SNPs, loci and samples depends on the input data and quality-control thresholds.</p></div>
 </section>
-
 <section class="lesson-section">
 <h2>2. Why not use all filtered SNPs directly?</h2>
-<p>UCE capture targets hundreds to thousands of discrete loci. A single UCE may contain one SNP, while another may contain dozens. In the validated dataset, the most variable loci contained more than 50 SNPs and one locus contained more than 80.</p>
-
+<p>UCE capture targets hundreds to thousands of discrete loci. A single UCE may contain one SNP, while another may contain dozens. In some datasets, individual UCE loci may contain many variants. For example, a highly variable locus contained more than 80.</p>
 <table class="interpret-table">
 <thead><tr><th>Using all SNPs</th><th>One SNP per UCE</th></tr></thead>
 <tbody>
@@ -113,29 +101,23 @@ bcftools index -n "$FILTERED_VCF"</pre></div>
 </tbody>
 </table>
 </section>
-
 <section class="lesson-section">
 <h2>3. Count informative UCE loci</h2>
 <p>Each UCE locus is represented by the VCF chromosome/contig identifier in <code>CHROM</code>. Count the number of distinct UCE identifiers that still contain at least one filtered SNP:</p>
-
 <div class="code-block"><pre>bcftools query \
   -f '%CHROM\n' \
   "$FILTERED_VCF" \
   | sort -u \
   | wc -l</pre></div>
-
-<p>The validated example retained:</p>
-
+<p>Record the observed SNP and locus counts for your own dataset.</p>
 <div class="metric-grid">
-<div class="metric-card"><h3>28,383 SNPs</h3><p>Quality-controlled SNP records after MAF filtering.</p></div>
-<div class="metric-card"><h3>1,546 UCE loci</h3><p>Distinct UCE loci containing at least one retained SNP.</p></div>
+<div class="metric-card"><h3>N SNPs</h3><p>Quality-controlled SNP records after MAF filtering.</p></div>
+<div class="metric-card"><h3>N informative UCE loci</h3><p>Distinct UCE loci containing at least one retained SNP.</p></div>
 </div>
 </section>
-
 <section class="lesson-section">
 <h2>4. Inspect SNP density among loci</h2>
 <p>Before subsampling, inspect how unevenly SNPs are distributed among UCEs:</p>
-
 <div class="code-block"><pre>bcftools query \
   -f '%CHROM\n' \
   "$FILTERED_VCF" \
@@ -143,21 +125,16 @@ bcftools index -n "$FILTERED_VCF"</pre></div>
   | uniq -c \
   | sort -nr \
   | head -20</pre></div>
-
 <p>Large counts at the top of this list demonstrate why treating every filtered SNP as an equally independent observation can overweight a subset of highly polymorphic UCEs.</p>
 </section>
-
 <section class="lesson-section">
 <h2>5. Export all candidate SNP positions</h2>
 <p>Create a simple two-column table containing the UCE identifier and SNP coordinate:</p>
-
 <div class="code-block"><pre>bcftools query \
   -f '%CHROM\t%POS\n' \
   "$FILTERED_VCF" \
-  &gt; "$SNP_CALLING/core_34_all_snp_positions.tsv"</pre></div>
-
+  &gt; "$SNP_CALLING/core_all_snp_positions.tsv"</pre></div>
 <p>The file has the general structure:</p>
-
 <div class="file-tree"><pre>uce-10009    121
 uce-10009    184
 uce-10009    233
@@ -165,14 +142,12 @@ uce-10010     87
 uce-10014    305
 ...</pre></div>
 </section>
-
 <section class="lesson-section">
 <h2>6. Randomly select one SNP per UCE</h2>
 <p>For every UCE locus, randomly select one of its retained SNPs. A fixed random seed makes the selection fully reproducible: rerunning the script with the same candidate list and seed returns the same marker set.</p>
-
 <div class="code-block"><pre>python3 - \
-  "$SNP_CALLING/core_34_all_snp_positions.tsv" \
-  "$SNP_CALLING/core_34_one_snp_per_uce.regions" &lt;&lt;'PY'
+  "$SNP_CALLING/core_all_snp_positions.tsv" \
+  "$SNP_CALLING/core_one_snp_per_uce.regions" &lt;&lt;'PY'
 import sys
 import random
 from collections import defaultdict
@@ -197,113 +172,84 @@ with open(output_file, "w") as out:
 
 print(f"Selected {len(loci)} SNPs from {len(loci)} UCE loci.")
 PY</pre></div>
-
 <div class="callout"><strong>Why use a fixed seed?</strong>
 <p>Random selection avoids systematically favoring the most common, highest-frequency or most extreme SNP within each UCE. The fixed seed preserves that neutrality while making the exact result repeatable and auditable.</p></div>
 </section>
-
 <section class="lesson-section">
 <h2>7. Why not always choose the highest-MAF SNP?</h2>
 <p>Selecting the highest-MAF SNP from each locus can be useful for some purposes, but it deliberately enriches the marker set for common variation. For an exploratory structure dataset, that choice can introduce a systematic ascertainment preference.</p>
-
 <p>The workflow used here instead asks a simpler question: after the quality filters have already been applied, which one of the acceptable SNPs from each UCE should represent that locus? Random selection with a fixed seed provides a transparent answer without ranking SNPs by allele frequency.</p>
 </section>
-
 <section class="lesson-section">
 <h2>8. Validate the regions file</h2>
-<p>The number of lines in the regions file should equal the number of informative UCE loci:</p>
-
-<div class="code-block"><pre>wc -l "$SNP_CALLING/core_34_one_snp_per_uce.regions"</pre></div>
-
-<p>For the validated example:</p>
-
-<div class="code-block"><pre>1546 core_34_one_snp_per_uce.regions</pre></div>
-
+<p>The regions file must contain one row per UCE locus represented by at least one retained SNP.</p>
+<div class="code-block"><pre>wc -l "$SNP_CALLING/core_one_snp_per_uce.regions"</pre></div>
+<p>The number of retained SNPs, loci and samples depends on the input data and quality-control thresholds.</p>
+<div class="code-block"><pre># Your result depends on the number of samples and loci in the input VCF.</pre></div>
 <p>Each line contains:</p>
-
 <div class="file-tree"><pre>CHROM    START    END</pre></div>
-
 <p>with <code>START = END</code>, because each interval represents exactly one SNP position.</p>
 </section>
-
 <section class="lesson-section">
 <h2>9. Extract the selected SNPs</h2>
 <p>Use the regions file to subset the filtered VCF:</p>
-
 <div class="code-block"><pre>bcftools view \
-  -R "$SNP_CALLING/core_34_one_snp_per_uce.regions" \
+  -R "$SNP_CALLING/core_one_snp_per_uce.regions" \
   -Oz \
-  -o "$SNP_CALLING/core_34_independent_1snp_per_uce.vcf.gz" \
+  -o "$SNP_CALLING/core_independent_1snp_per_uce.vcf.gz" \
   "$FILTERED_VCF"</pre></div>
-
 <p>Index the result:</p>
-
 <div class="code-block"><pre>bcftools index \
-  "$SNP_CALLING/core_34_independent_1snp_per_uce.vcf.gz"</pre></div>
+  "$SNP_CALLING/core_independent_1snp_per_uce.vcf.gz"</pre></div>
 </section>
-
 <section class="lesson-section">
 <h2>10. Validate the independent-SNP VCF</h2>
-
 <h3>Number of SNPs</h3>
 <div class="code-block"><pre>bcftools index -n \
-  "$SNP_CALLING/core_34_independent_1snp_per_uce.vcf.gz"</pre></div>
-
-<p>Validated result:</p>
-<div class="code-block"><pre>1546</pre></div>
-
+  "$SNP_CALLING/core_independent_1snp_per_uce.vcf.gz"</pre></div>
+<p>The number of retained SNPs, loci and samples depends on the input data and quality-control thresholds.</p>
+<div class="code-block"><pre># Your result depends on the number of samples and loci in the input VCF.</pre></div>
 <h3>Number of samples</h3>
 <div class="code-block"><pre>bcftools query -l \
-  "$SNP_CALLING/core_34_independent_1snp_per_uce.vcf.gz" \
+  "$SNP_CALLING/core_independent_1snp_per_uce.vcf.gz" \
   | wc -l</pre></div>
-
-<p>Validated result:</p>
-<div class="code-block"><pre>34</pre></div>
-
+<p>The number of retained SNPs, loci and samples depends on the input data and quality-control thresholds.</p>
+<div class="code-block"><pre># Your result depends on the number of samples and loci in the input VCF.</pre></div>
 <h3>One SNP per UCE</h3>
 <div class="code-block"><pre>bcftools query \
   -f '%CHROM\n' \
-  "$SNP_CALLING/core_34_independent_1snp_per_uce.vcf.gz" \
+  "$SNP_CALLING/core_independent_1snp_per_uce.vcf.gz" \
   | sort \
   | uniq -c \
   | sort -nr \
   | head</pre></div>
-
 <p>Every count should equal <code>1</code>:</p>
-
 <div class="file-tree"><pre>1 uce-...
 1 uce-...
 1 uce-...
 ...</pre></div>
 </section>
-
 <section class="lesson-section">
-<h2>11. The validated reduction</h2>
-
+<h2>11. Expected marker reduction</h2>
 <table class="strategy-table">
 <thead><tr><th>Stage</th><th>Samples</th><th>SNPs / loci</th><th>Purpose</th></tr></thead>
 <tbody>
-<tr><td>Filtered SNP dataset</td><td>34</td><td>28,383 SNPs</td><td>Quality-controlled variants after missingness and MAF filtering.</td></tr>
-<tr><td>Informative UCEs</td><td>34</td><td>1,546 loci</td><td>UCE loci containing at least one retained SNP.</td></tr>
-<tr><td>Independent-SNP dataset</td><td>34</td><td>1,546 SNPs</td><td>Exactly one reproducibly selected SNP per informative UCE.</td></tr>
+<tr><td>Filtered SNP dataset</td><td>Input-dependent</td><td>Input-dependent</td><td>Quality-controlled variants after missingness and MAF filtering.</td></tr>
+<tr><td>Informative UCEs</td><td>Input-dependent</td><td>Input-dependent</td><td>UCE loci containing at least one retained SNP.</td></tr>
+<tr><td>Independent-SNP dataset</td><td>Input-dependent</td><td>Input-dependent</td><td>Exactly one reproducibly selected SNP per informative UCE.</td></tr>
 </tbody>
 </table>
-
-<div class="file-tree"><pre>28,383 filtered SNPs
+<div class="file-tree"><pre>Filtered SNPs
         ↓
-1,546 informative UCE loci
+Informative UCE loci
         ↓
-one random SNP per locus
-fixed seed = 20261004
+Select one SNP per locus with a fixed random seed
         ↓
-1,546 SNPs
-34 samples</pre></div>
+One SNP per informative locus</pre></div>
 </section>
-
 <section class="lesson-section">
 <h2>12. One-SNP-per-UCE versus LD pruning</h2>
 <p>One-SNP-per-UCE and statistical LD pruning solve related but different problems.</p>
-
 <table class="interpret-table">
 <thead><tr><th>Approach</th><th>Strength</th><th>Limitation</th></tr></thead>
 <tbody>
@@ -311,37 +257,29 @@ fixed seed = 20261004
 <tr><td>LD pruning</td><td>Uses observed genotype correlations to remove markers exceeding a chosen LD threshold.</td><td>Requires a window/r² strategy and can be harder to interpret for disconnected target-capture loci.</td></tr>
 </tbody>
 </table>
-
 <p>For UCE target-capture data, one SNP per locus is a transparent conservative default. LD pruning can be added later as a sensitivity analysis when biological linkage among loci or dense genomic coordinates are available.</p>
 </section>
-
 <section class="lesson-section">
 <h2>13. Reproducibility considerations</h2>
 <p>Three details determine whether another analyst can reproduce the exact marker set:</p>
-
 <div class="check-list">
 <div class="check-item">✓ Preserve the filtered VCF used as the candidate pool.</div>
 <div class="check-item">✓ Record the exact fixed random seed.</div>
 <div class="check-item">✓ Preserve the generated <code>.regions</code> file together with the final VCF.</div>
 </div>
-
 <p>If the candidate SNP dataset changes because a filter threshold changes, the one-SNP-per-UCE selection should be regenerated from that new candidate pool even when the same random seed is retained.</p>
 </section>
-
 <section class="lesson-section">
 <h2>14. Recommended output structure</h2>
-
 <div class="file-tree"><pre>04_snp_calling/
-├── core_34_DP3_GQ20_miss20_MAF05.vcf.gz
-├── core_34_all_snp_positions.tsv
-├── core_34_one_snp_per_uce.regions
-├── core_34_independent_1snp_per_uce.vcf.gz
-└── core_34_independent_1snp_per_uce.vcf.gz.csi</pre></div>
+├── core_DP3_GQ20_miss20_MAF05.vcf.gz
+├── core_all_snp_positions.tsv
+├── core_one_snp_per_uce.regions
+├── core_independent_1snp_per_uce.vcf.gz
+└── core_independent_1snp_per_uce.vcf.gz.csi</pre></div>
 </section>
-
 <section class="lesson-section">
 <h2>15. Common mistakes</h2>
-
 <table class="interpret-table">
 <thead><tr><th>Problem</th><th>Why it matters</th><th>Recommended response</th></tr></thead>
 <tbody>
@@ -353,10 +291,8 @@ fixed seed = 20261004
 </tbody>
 </table>
 </section>
-
 <section class="lesson-section">
 <h2>16. Validation checklist</h2>
-
 <div class="check-list">
 <div class="check-item">✓ The input VCF is the final quality-controlled dataset from variant filtering.</div>
 <div class="check-item">✓ The number of informative UCE loci was counted before SNP selection.</div>
@@ -369,48 +305,37 @@ fixed seed = 20261004
 <div class="check-item">✓ Every UCE identifier occurs exactly once in the final VCF.</div>
 </div>
 </section>
-
 <section class="lesson-section">
 <h2>17. Final output</h2>
 <p>The principal output of this module is:</p>
-
-<div class="code-block"><pre>$SNP_CALLING/core_34_independent_1snp_per_uce.vcf.gz</pre></div>
-
-<p>In the validated example, the file contains:</p>
-
+<div class="code-block"><pre>$SNP_CALLING/core_independent_1snp_per_uce.vcf.gz</pre></div>
+<p>The number of retained SNPs, loci and samples depends on the input data and quality-control thresholds.</p>
 <div class="metric-grid">
-<div class="metric-card"><h3>34 samples</h3><p>The QC-defined core sample set.</p></div>
-<div class="metric-card"><h3>1,546 SNPs</h3><p>One SNP from each informative UCE locus.</p></div>
+<div class="metric-card"><h3>N samples</h3><p>The QC-defined core sample set.</p></div>
+<div class="metric-card"><h3>N SNPs</h3><p>One SNP from each informative UCE locus.</p></div>
 </div>
-
 <p>This file is the primary input for the next population-structure module.</p>
 </section>
-
 <section class="lesson-section">
 <h2>18. What comes next?</h2>
-
 <div class="file-tree"><pre>Module 18 · Selecting independent SNPs
-1,546 SNPs · one per informative UCE
+One SNP per informative UCE
         ↓
 Module 19 · PCA
 convert the VCF to an analysis-ready genotype format
         ↓
 explore major axes of genomic variation</pre></div>
-
 <p>The next module converts the independent-SNP dataset to PLINK format, validates the conversion and performs principal component analysis without assigning individuals to predefined populations.</p>
 </section>
-
 <section class="lesson-section references">
 <h2>References and software documentation</h2>
-<p><a href="https://samtools.github.io/bcftools/bcftools.html" target="_blank" rel="noopener">BCFtools manual — official documentation</a><br>Documentation for <code>query</code>, <code>view</code>, region-based subsetting, compressed VCF output and indexing.</p>
-<p><a href="https://samtools.github.io/hts-specs/VCFv4.5.pdf" target="_blank" rel="noopener">Variant Call Format specification v4.5</a><br>Reference specification for VCF coordinates, records and genotype representation.</p>
+<p><a href="https://samtools.github.io/bcftools/bcftools.html" rel="noopener" target="_blank">BCFtools manual — official documentation</a><br/>Documentation for <code>query</code>, <code>view</code>, region-based subsetting, compressed VCF output and indexing.</p>
+<p><a href="https://samtools.github.io/hts-specs/VCFv4.5.pdf" rel="noopener" target="_blank">Variant Call Format specification v4.5</a><br/>Reference specification for VCF coordinates, records and genotype representation.</p>
 </section>
-
 <div class="lesson-nav">
 <a href="17-variant-filtering.html">← Variant filtering</a>
 <span>Next: PCA →</span>
 </div>
-
 </main>
 </body>
 </html>

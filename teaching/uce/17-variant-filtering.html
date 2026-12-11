@@ -1,13 +1,14 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>17 · Variant filtering | UCE Tutorial</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/css/theme-soft.css">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&amp;family=Inter:wght@400;500&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="../../assets/css/theme-soft.css" rel="stylesheet"/>
 <style>
 .lesson-page{max-width:980px;margin:0 auto;padding:128px 28px 78px}
 .breadcrumb{margin-bottom:28px;font:500 .86rem/1.4 "Inter",sans-serif;color:#64748B}
@@ -54,19 +55,15 @@
 </head>
 <body>
 <main class="lesson-page">
-
 <div class="breadcrumb"><a href="index.html">UCE Tutorial</a> / Population Genomics / Variant filtering</div>
-
 <header class="lesson-head">
-  <div class="eyebrow">Part III · Population Genomics · Step 05</div>
-  <h1>Variant filtering</h1>
-  <p>Convert a permissive raw SNP callset into a transparent, quality-controlled population-genomic dataset by restricting variant type, masking unreliable genotypes, evaluating sample-level missingness, recalculating allele statistics, controlling site missingness and applying an analysis-appropriate minor-allele-frequency threshold.</p>
+<div class="eyebrow">Part III · Population Genomics · Step 05</div>
+<h1>Variant filtering</h1>
+<p>Convert a permissive raw SNP callset into a transparent, quality-controlled population-genomic dataset by restricting variant type, masking unreliable genotypes, evaluating sample-level missingness, recalculating allele statistics, controlling site missingness and applying an analysis-appropriate minor-allele-frequency threshold.</p>
 </header>
-
 <section class="lesson-section">
 <h2>Objective</h2>
 <p>The raw VCF produced during SNP calling is deliberately inclusive. It preserves candidate SNPs and genotype evidence so that filtering decisions can be made explicitly rather than hidden inside the discovery step. Variant filtering therefore operates at three different levels: the <em>genotype</em>, the <em>sample</em> and the <em>site</em>.</p>
-
 <div class="file-tree"><pre>raw multi-sample SNP VCF
         ↓
 retain biallelic SNPs
@@ -86,11 +83,9 @@ apply MAF threshold
 quality-controlled SNP dataset
         ↓
 independent-SNP selection</pre></div>
-
 <div class="callout"><strong>Filtering is an analysis design decision</strong>
-<p>The thresholds shown here are the settings validated for this tutorial workflow: genotype depth ≥3, genotype quality ≥20, site missingness ≤20% and MAF ≥0.05. They are defensible starting points for this type of UCE population dataset, but they are not universal constants. Sequencing depth, sample size, taxonomic divergence and the downstream question should always be considered.</p></div>
+<p>The following thresholds are illustrative starting points and must be justified for each dataset: genotype depth ≥3, genotype quality ≥20, site missingness ≤20% and MAF ≥0.05. They are defensible starting points for this type of UCE population dataset, but they are not universal constants. Sequencing depth, sample size, taxonomic divergence and the downstream question should always be considered.</p></div>
 </section>
-
 <section class="lesson-section">
 <h2>1. Three levels of filtering</h2>
 <table class="interpret-table">
@@ -103,7 +98,6 @@ independent-SNP selection</pre></div>
 </table>
 <p>Keeping these three levels separate makes the workflow easier to interpret and prevents a low-quality genotype in one sample from automatically deleting an otherwise useful SNP for every other individual.</p>
 </section>
-
 <section class="lesson-section">
 <h2>2. Input</h2>
 <p>The starting point is the SNP-only VCF generated in the previous module. The example below assumes that the biologically appropriate population sample set was already selected before joint SNP calling.</p>
@@ -113,7 +107,6 @@ independent-SNP selection</pre></div>
 └── samples.txt</pre></div>
 <p>The VCF should contain <code>GT</code>, <code>DP</code>, <code>AD</code> and <code>GQ</code> FORMAT fields, because genotype-level filtering depends on the evidence retained during calling.</p>
 </section>
-
 <section class="lesson-section">
 <h2>3. Activate the existing environment</h2>
 <div class="code-block"><pre>conda activate uce-popgen</pre></div>
@@ -124,7 +117,6 @@ SNP_CALLING="$POPGEN/04_snp_calling"
 RAW_SNPS="$SNP_CALLING/raw_snps.vcf.gz"
 SAMPLES="$SNP_CALLING/samples.txt"</pre></div>
 </section>
-
 <section class="lesson-section">
 <h2>4. Record the starting dataset</h2>
 <p>Before changing the VCF, record the number of samples and SNP records. This baseline is useful for reporting the filtering cascade later.</p>
@@ -134,7 +126,6 @@ bcftools index -n "$RAW_SNPS"</pre></div>
 <div class="callout"><strong>Never overwrite the raw callset</strong>
 <p>A filtering threshold may later be revised. Preserving the unmodified raw SNP VCF makes every alternative filtering strategy reproducible without repeating the expensive joint calling step.</p></div>
 </section>
-
 <section class="lesson-section">
 <h2>5. Retain only biallelic SNPs</h2>
 <p>Population-structure tools generally operate most cleanly on variants with one reference and one alternate allele. Restricting the dataset to biallelic SNPs also avoids carrying multiallelic encoding into later genotype and allele-frequency filters.</p>
@@ -154,11 +145,10 @@ bcftools index -n "$SNP_CALLING/biallelic_snps.vcf.gz"</pre></div>
 <div class="term">-Oz</div><div class="desc">Write a BGZF-compressed VCF suitable for indexing.</div>
 </div>
 </section>
-
 <section class="lesson-section">
 <h2>6. Mask low-quality genotypes instead of deleting whole sites</h2>
 <p>A SNP may be well supported in most individuals but poorly covered in one or two samples. Removing the complete site would discard useful information. Instead, low-quality genotypes are converted to missing while the site remains available to the other samples.</p>
-<p>The validated tutorial thresholds are:</p>
+<p>The example thresholds are:</p>
 <div class="metric-grid">
 <div class="metric-card"><h3>DP ≥ 3</h3><p>Require at least three high-quality bases supporting the genotype evaluation.</p></div>
 <div class="metric-card"><h3>GQ ≥ 20</h3><p>Require a Phred-scaled genotype quality of at least 20.</p></div>
@@ -177,7 +167,6 @@ bcftools index "$SNP_CALLING/biallelic_DP3_GQ20.vcf.gz"</pre></div>
 <p>The number of VCF records should normally remain unchanged here because genotypes are being masked, not sites removed.</p>
 <div class="code-block"><pre>bcftools index -n "$SNP_CALLING/biallelic_DP3_GQ20.vcf.gz"</pre></div>
 </section>
-
 <section class="lesson-section">
 <h2>7. The single <code>|</code> is important</h2>
 <p>BCFtools distinguishes sample-wise logic from record-wise logic when FORMAT fields are evaluated across multiple samples. For genotype masking in this workflow, the expression uses a single vertical bar:</p>
@@ -186,7 +175,6 @@ bcftools index "$SNP_CALLING/biallelic_DP3_GQ20.vcf.gz"</pre></div>
 <div class="callout"><strong>Validate after every genotype-editing command</strong>
 <p>Always calculate per-sample missingness after <code>+setGT</code>. Identical or implausibly extreme missingness across every individual is a warning that the filter expression should be inspected before continuing.</p></div>
 </section>
-
 <section class="lesson-section">
 <h2>8. Calculate per-sample missingness</h2>
 <p>Genotype filtering should be followed by sample-level diagnostics. <code>bcftools stats -s -</code> produces per-sample statistics in <code>PSC</code> records.</p>
@@ -217,7 +205,6 @@ $1=="PSC" {
       | sort -t $'	' -k7,7nr
 } | column -t -s $'	'</pre></div>
 </section>
-
 <section class="lesson-section">
 <h2>9. Decide whether a core sample set is needed</h2>
 <p>Do not remove individuals from a single arbitrary percentage threshold. Compare genotype missingness with the mapping-QC results from the previous module and look for samples that are clearly separated from the main distribution.</p>
@@ -232,7 +219,6 @@ $1=="PSC" {
 <div class="callout"><strong>Biological importance still matters</strong>
 <p>A low-coverage individual may represent a unique locality or lineage. Preserve the sample and its BAM even when it is excluded from the primary core dataset. A broader “extended” dataset can be retained for sensitivity analyses.</p></div>
 </section>
-
 <section class="lesson-section">
 <h2>10. Define the core sample list</h2>
 <p>Record excluded samples explicitly rather than deleting files. Replace the example identifiers below with the samples identified by your own QC.</p>
@@ -249,7 +235,6 @@ EOF</pre></div>
 
 wc -l "$SNP_CALLING/core_samples.txt"</pre></div>
 </section>
-
 <section class="lesson-section">
 <h2>11. Subset samples before filtering site missingness</h2>
 <p>This order matters. If severely incomplete samples remain in the VCF while site missingness is calculated, many SNPs can be discarded solely because those few individuals lack coverage. Once a core sample set has been justified, remove the problematic samples first and then recalculate site-level statistics.</p>
@@ -265,7 +250,6 @@ bcftools query -l \
   "$SNP_CALLING/core_biallelic_DP3_GQ20.vcf.gz" \
   | wc -l</pre></div>
 </section>
-
 <section class="lesson-section">
 <h2>12. Recalculate allele and missingness tags</h2>
 <p>After changing genotypes or samples, allele-count and missingness annotations must describe the dataset that actually remains. Recalculate them with the BCFtools <code>+fill-tags</code> plugin.</p>
@@ -286,10 +270,9 @@ bcftools index "$SNP_CALLING/core_biallelic_DP3_GQ20_tags.vcf.gz"</pre></div>
 <div class="term">NS</div><div class="desc">Number of samples with genotype data at the site.</div>
 </div>
 </section>
-
 <section class="lesson-section">
 <h2>13. Filter site missingness</h2>
-<p>The validated workflow retains SNPs with no more than 20% missing genotypes:</p>
+<p>This example retains SNPs with no more than 20% missing genotypes:</p>
 <div class="code-block"><pre>bcftools view \
   -i 'F_MISSING&lt;=0.20' \
   -Oz \
@@ -300,7 +283,6 @@ bcftools index "$SNP_CALLING/core_DP3_GQ20_miss20.vcf.gz"
 bcftools index -n "$SNP_CALLING/core_DP3_GQ20_miss20.vcf.gz"</pre></div>
 <p>With 34 retained diploid samples, for example, <code>F_MISSING ≤ 0.20</code> permits at most six missing individuals at a site, because 7/34 exceeds 0.20. At least 28 individuals must therefore be called.</p>
 </section>
-
 <section class="lesson-section">
 <h2>14. Recheck sample missingness after the site filter</h2>
 <p>Site filtering can markedly improve the effective completeness of the retained individuals. Recalculate sample-level missingness before deciding whether further samples should be removed.</p>
@@ -312,13 +294,11 @@ bcftools index -n "$SNP_CALLING/core_DP3_GQ20_miss20.vcf.gz"</pre></div>
 <div class="callout"><strong>A core dataset should become more homogeneous</strong>
 <p>After removing clear sample outliers and filtering poorly represented sites, most individuals should cluster within a much narrower missingness range. If one sample remains dramatically separated from the rest, revisit its mapping and coverage metrics before continuing.</p></div>
 </section>
-
 <section class="lesson-section">
 <h2>15. Why sample filtering can recover useful SNPs</h2>
-<p>Keeping extremely incomplete samples during a site-missingness filter can reduce the number of usable SNPs for every well-sequenced individual. In the validated tutorial dataset, applying the same 20% site-missingness criterion after defining the core sample set retained more SNPs than applying it while the three strongest sample outliers were still present.</p>
+<p>Keeping extremely incomplete samples during a site-missingness filter can reduce the number of usable SNPs for every well-sequenced individual. For example, applying the same 20% site-missingness criterion after defining the core sample set retained more SNPs than applying it while the three strongest sample outliers were still present.</p>
 <p>This is not an argument for removing samples merely to maximize SNP count. It demonstrates why sample QC and site QC should be evaluated together and why the order of operations should be explicit.</p>
 </section>
-
 <section class="lesson-section">
 <h2>16. Apply a minor allele frequency filter</h2>
 <p>For PCA, DAPC and model-based ancestry analyses, extremely rare variants can contribute noise, emphasize individual-specific errors and complicate interpretation. The validated workflow uses <code>MAF ≥ 0.05</code>.</p>
@@ -333,23 +313,15 @@ bcftools index -n "$SNP_CALLING/core_DP3_GQ20_miss20_MAF05.vcf.gz"</pre></div>
 <div class="callout"><strong>MAF depends on the biological question</strong>
 <p><code>MAF ≥ 0.05</code> is appropriate for the population-structure branch developed here. Do not automatically apply the same threshold to analyses whose purpose is specifically to study rare variants, recent mutations or very small populations.</p></div>
 </section>
-
 <section class="lesson-section">
-<h2>17. Validated filtering cascade</h2>
-<p>The tutorial workflow was tested end-to-end on a real UCE population dataset. The numbers below are included as a worked validation example, not as expected values for other studies.</p>
+<h2>17. General filtering cascade</h2>
+<p>The sequence of operations shown here illustrates a general UCE population dataset. The numbers below are included as a worked validation example, not as expected values for other studies.</p>
 <table class="interpret-table">
-<thead><tr><th>Stage</th><th>Samples</th><th>SNP records</th><th>Interpretation</th></tr></thead>
+<thead><tr><th>Stage</th><th>Expected change</th><th>Purpose</th></tr></thead>
 <tbody>
-<tr><td>Raw SNP VCF</td><td>37</td><td>125,200</td><td>Permissive output from joint SNP calling.</td></tr>
-<tr><td>Biallelic SNPs</td><td>37</td><td>113,485</td><td>Multiallelic SNP records removed.</td></tr>
-<tr><td>DP/GQ masking</td><td>37</td><td>113,485</td><td>Low-quality genotypes converted to missing; sites retained.</td></tr>
-<tr><td>Core sample set</td><td>34</td><td>113,485</td><td>Three strong sample-level QC outliers excluded from the primary core set.</td></tr>
-<tr><td>Site missingness ≤20%</td><td>34</td><td>76,874</td><td>Sites with excessive missing genotypes removed.</td></tr>
-<tr><td>MAF ≥0.05</td><td>34</td><td>28,383</td><td>Common, quality-controlled SNP dataset for population-structure preparation.</td></tr>
-</tbody>
+<tr><td>Raw SNP VCF</td><td>Baseline dataset</td><td>Joint SNP calls before final filtering.</td></tr><tr><td>Biallelic SNPs</td><td>Same or fewer sites</td><td>Exclude multi-allelic records.</td></tr><tr><td>DP/GQ masking</td><td>Same number of sites; more missing genotypes</td><td>Mask unreliable individual genotypes.</td></tr><tr><td>Core sample set</td><td>Same sites; fewer samples if exclusions are justified</td><td>Remove samples only after QC assessment.</td></tr><tr><td>Site missingness filter</td><td>Same or fewer sites</td><td>Remove sites with excessive missing genotypes.</td></tr><tr><td>MAF filter</td><td>Same or fewer sites</td><td>Apply a configurable frequency threshold appropriate to the analysis.</td></tr></tbody>
 </table>
 </section>
-
 <section class="lesson-section">
 <h2>18. Core and extended datasets</h2>
 <p>Sample exclusion does not mean deleting the biological material or permanently abandoning the individual. Maintain explicit alternative datasets when low-coverage samples are biologically important.</p>
@@ -363,16 +335,14 @@ extended dataset
     → test whether conclusions change when these individuals are retained</pre></div>
 <p>If the major structure signal is stable across core and extended analyses, confidence in the biological interpretation increases. If conclusions change substantially, the role of missing data should be investigated explicitly.</p>
 </section>
-
 <section class="lesson-section">
 <h2>19. What is not done in this module</h2>
-<p>The final 28,383-SNP example dataset is quality filtered, but the SNPs are not yet independent. Multiple variants may occur within the same UCE locus and can therefore be physically linked.</p>
+<p>A quality-filtered SNP dataset may still contain multiple variants within individual UCE loci. Independent marker selection is addressed in the next module.</p>
 <div class="file-tree"><pre>quality-controlled SNP dataset
         ≠
 independent-marker dataset</pre></div>
 <p>Do not move directly from this file to PCA, DAPC, ADMIXTURE or STRUCTURE without considering linkage or locus-level dependence. Independent-SNP selection is handled in the next module.</p>
 </section>
-
 <section class="lesson-section">
 <h2>20. Recommended output structure</h2>
 <div class="file-tree"><pre>04_snp_calling/
@@ -389,7 +359,6 @@ independent-marker dataset</pre></div>
 ├── core_DP3_GQ20_miss20.per_sample.stats.txt
 └── core_DP3_GQ20_miss20_MAF05.vcf.gz</pre></div>
 </section>
-
 <section class="lesson-section">
 <h2>21. Common mistakes</h2>
 <table class="interpret-table">
@@ -405,7 +374,6 @@ independent-marker dataset</pre></div>
 </tbody>
 </table>
 </section>
-
 <section class="lesson-section">
 <h2>22. Validation checklist</h2>
 <div class="check-list">
@@ -423,14 +391,12 @@ independent-marker dataset</pre></div>
 <div class="check-item">✓ Low-coverage but biologically important samples were preserved for possible sensitivity analyses.</div>
 </div>
 </section>
-
 <section class="lesson-section">
 <h2>23. Final output</h2>
 <p>The principal output of this module is the quality-controlled, frequency-filtered SNP VCF:</p>
 <div class="code-block"><pre>$SNP_CALLING/core_DP3_GQ20_miss20_MAF05.vcf.gz</pre></div>
 <p>This file is appropriate as the input to independent-marker selection, but it is not yet the final input for population-structure analyses because multiple SNPs can still occur within individual UCE loci.</p>
 </section>
-
 <section class="lesson-section">
 <h2>24. What comes next?</h2>
 <p>The next module addresses locus-level non-independence. For UCE datasets, a transparent conservative strategy is to select one SNP from each informative UCE locus with a reproducible random seed.</p>
@@ -442,21 +408,18 @@ one reproducible SNP per UCE
         ↓
 PCA / DAPC / ancestry analyses</pre></div>
 </section>
-
 <section class="lesson-section references">
 <h2>References and software documentation</h2>
-<p><a href="https://samtools.github.io/bcftools/bcftools.html" target="_blank" rel="noopener">BCFtools manual — official documentation</a><br>Filtering expressions, <code>view</code>, indexing, FORMAT/INFO fields and current command syntax.</p>
-<p><a href="https://samtools.github.io/bcftools/howtos/plugin.setGT.html" target="_blank" rel="noopener">BCFtools <code>+setGT</code> plugin</a><br>Official documentation for selecting and editing individual genotypes, including setting targeted genotypes to missing.</p>
-<p><a href="https://samtools.github.io/bcftools/howtos/plugin.fill-tags.html" target="_blank" rel="noopener">BCFtools <code>+fill-tags</code> plugin</a><br>Definitions and calculation of AC, AN, AF, MAF, F_MISSING, NS and related annotations.</p>
-<p><a href="https://samtools.github.io/bcftools/howtos/filtering.html" target="_blank" rel="noopener">BCFtools filtering expressions</a><br>Official examples and notes on filtering INFO and FORMAT fields across multiple samples.</p>
-<p><a href="https://samtools.github.io/hts-specs/VCFv4.5.pdf" target="_blank" rel="noopener">Variant Call Format specification v4.5</a><br>Reference definitions for VCF records, genotypes and missing values.</p>
+<p><a href="https://samtools.github.io/bcftools/bcftools.html" rel="noopener" target="_blank">BCFtools manual — official documentation</a><br/>Filtering expressions, <code>view</code>, indexing, FORMAT/INFO fields and current command syntax.</p>
+<p><a href="https://samtools.github.io/bcftools/howtos/plugin.setGT.html" rel="noopener" target="_blank">BCFtools <code>+setGT</code> plugin</a><br/>Official documentation for selecting and editing individual genotypes, including setting targeted genotypes to missing.</p>
+<p><a href="https://samtools.github.io/bcftools/howtos/plugin.fill-tags.html" rel="noopener" target="_blank">BCFtools <code>+fill-tags</code> plugin</a><br/>Definitions and calculation of AC, AN, AF, MAF, F_MISSING, NS and related annotations.</p>
+<p><a href="https://samtools.github.io/bcftools/howtos/filtering.html" rel="noopener" target="_blank">BCFtools filtering expressions</a><br/>Official examples and notes on filtering INFO and FORMAT fields across multiple samples.</p>
+<p><a href="https://samtools.github.io/hts-specs/VCFv4.5.pdf" rel="noopener" target="_blank">Variant Call Format specification v4.5</a><br/>Reference definitions for VCF records, genotypes and missing values.</p>
 </section>
-
 <div class="lesson-nav">
 <a href="16-snp-calling.html">← SNP calling</a>
 <span>Next: Selecting independent SNPs →</span>
 </div>
-
 </main>
 </body>
 </html>
