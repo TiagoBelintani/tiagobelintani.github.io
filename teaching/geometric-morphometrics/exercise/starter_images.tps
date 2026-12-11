@@ -1,36 +1,80 @@
-IMAGE=images/wing_01.png
-ID=Specimen_01
+LM=0
+IMAGE=images/A_01.png
+ID=A_01
 
-IMAGE=images/wing_02.png
-ID=Specimen_02
+LM=0
+IMAGE=images/A_02.png
+ID=A_02
 
-IMAGE=images/wing_03.png
-ID=Specimen_03
+LM=0
+IMAGE=images/A_03.png
+ID=A_03
 
-IMAGE=images/wing_04.png
-ID=Specimen_04
+LM=0
+IMAGE=images/A_04.png
+ID=A_04
 
-IMAGE=images/wing_05.png
-ID=Specimen_05
+LM=0
+IMAGE=images/A_05.png
+ID=A_05
 
-IMAGE=images/wing_06.png
-ID=Specimen_06
+LM=0
+IMAGE=images/A_06.png
+ID=A_06
 
-IMAGE=images/wing_07.png
-ID=Specimen_07
+LM=0
+IMAGE=images/A_07.png
+ID=A_07
 
-IMAGE=images/wing_08.png
-ID=Specimen_08
+LM=0
+IMAGE=images/A_08.png
+ID=A_08
 
-IMAGE=images/wing_09.png
-ID=Specimen_09
+LM=0
+IMAGE=images/A_09.png
+ID=A_09
 
-IMAGE=images/wing_10.png
-ID=Specimen_10
+LM=0
+IMAGE=images/A_10.png
+ID=A_10
 
-IMAGE=images/wing_11.png
-ID=Specimen_11
+LM=0
+IMAGE=images/B_01.png
+ID=B_01
 
-IMAGE=images/wing_12.png
-ID=Specimen_12
+LM=0
+IMAGE=images/B_02.png
+ID=B_02
+
+LM=0
+IMAGE=images/B_03.png
+ID=B_03
+
+LM=0
+IMAGE=images/B_04.png
+ID=B_04
+
+LM=0
+IMAGE=images/B_05.png
+ID=B_05
+
+LM=0
+IMAGE=images/B_06.png
+ID=B_06
+
+LM=0
+IMAGE=images/B_07.png
+ID=B_07
+
+LM=0
+IMAGE=images/B_08.png
+ID=B_08
+
+LM=0
+IMAGE=images/B_09.png
+ID=B_09
+
+LM=0
+IMAGE=images/B_10.png
+ID=B_10
 

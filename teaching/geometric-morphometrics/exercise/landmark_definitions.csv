@@ -1,9 +1,13 @@
-landmark,operational_definition_for_this_illustration
-1,Proximal wing attachment (upper margin)
-2,Proximal anterior bend
-3,Anterior leading-edge inflection
-4,Anterior apical inflection
-5,Distal upper-margin bend
-6,Wing tip
-7,Distal posterior-margin bend
-8,Proximal posterior-margin inflection
+landmark,operational_definition,reference_x_px,reference_y_px
+1,Junction of short upper basal vein and descending cross-vein,142.0,117.0
+2,Lower endpoint of basal cross-vein on main longitudinal vein,166.0,159.0
+3,Vein bifurcation defining the lower central cell,233.0,200.0
+4,Upper margin junction at origin of long descending vein,309.0,52.0
+5,Junction of descending vein and main upper longitudinal vein,378.0,103.0
+6,Junction of upper longitudinal vein with central transverse branch,449.0,116.0
+7,Lower adjacent junction of the transverse branch and central vein,442.0,130.0
+8,Upper branch point of the short distal lower-vein segment,493.0,144.0
+9,Lower branch point of the same short vein segment,490.0,158.0
+10,Lower junction on the distal longitudinal vein,498.0,190.0
+11,Distal upper vein junction near a lightly marked branch point,526.0,102.0
+12,Distal wing tip on the outer margin,674.0,101.0
