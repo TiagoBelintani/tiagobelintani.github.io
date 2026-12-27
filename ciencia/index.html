@@ -12,17 +12,48 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/theme-soft.css">
   <style>
-    .debate h2 {
-      margin-top: 0;
+    .topics-list {
+      display: grid;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
     }
 
-    .debate p {
-      max-width: 72ch;
+    .topic-card {
+      padding: 1.25rem 1.5rem;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.65);
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
 
-    .debate a {
+    .topic-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 0, 0, 0.2);
+    }
+
+    .topic-meta {
+      font-size: 0.85rem;
+      opacity: 0.72;
+      margin-bottom: 0.35rem;
+    }
+
+    .topic-card h2 {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.35rem;
+    }
+
+    .topic-card h2 a {
+      text-decoration: none;
+    }
+
+    .topic-card h2 a:hover {
       text-decoration: underline;
       text-underline-offset: 0.15em;
+    }
+
+    .topic-card p {
+      margin: 0;
+      max-width: 72ch;
     }
   </style>
 </head>
@@ -50,14 +81,15 @@
       <p>Divulgação científica, leitura crítica de artigos e discussões sobre como avaliamos evidências em biologia.</p>
     </header>
 
-    <article class="section debate" aria-labelledby="delimitacao-de-especies">
-      <h2 id="delimitacao-de-especies">Quando duas populações são espécies diferentes?</h2>
-      <p>Imagine duas populações de aranhas que vivem em locais diferentes. Um marcador de DNA separa as amostras em dois grupos, mas os animais têm anatomia semelhante. O que seria necessário investigar antes de propor duas espécies?</p>
-      <p>Uma forma de investigar o caso é perguntar se as populações fazem parte de linhagens que evoluem separadamente. Ampliar a amostragem entre as duas localidades, comparar mais características anatômicas e examinar outras regiões do genoma ajudaria a avaliar essa hipótese.</p>
-      <p><strong>Que evidência faria você mudar de interpretação?</strong> Pense no que significaria encontrar os dois grupos genéticos na mesma localidade e em quais dados adicionais você procuraria.</p>
-      <p>Leitura de partida. <a href="https://doi.org/10.1080/10635150701701083">Kevin de Queiroz, <cite lang="en">Species Concepts and Species Delimitation</cite> (2007)</a>.</p>
-      <p>Para enviar uma pergunta, um contraponto ou uma indicação de leitura, use o <a href="../contact.html">e-mail disponível na página de contato</a>.</p>
-    </article>
+    <section class="section" aria-label="Lista de tópicos">
+      <div class="topics-list">
+        <article class="topic-card">
+          <div class="topic-meta">Genômica Populacional &bull; História &bull; PT / EN</div>
+          <h2><a href="genoma-brasileiro-arquivo-historico.html">O genoma brasileiro como arquivo histórico: método, assimetria e o lado obscuro da formação do país</a></h2>
+          <p>Leitura bilíngue comparando Pena et al. (2011) e Science (10.1126/science.adl3564), com links explicativos, paralelos nas Américas e referências em ABNT.</p>
+        </article>
+      </div>
+    </section>
   </main>
 </body>
 </html>
