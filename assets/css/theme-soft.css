@@ -120,12 +120,14 @@ p, li { color: var(--tb-muted); }
   list-style: none !important;
   display: flex !important;
   align-items: center !important;
-  justify-content: flex-end !important;
+  justify-content: safe flex-end !important;
   flex-wrap: nowrap;
   gap: 4px !important;
   margin: 0 !important;
   padding: 0 !important;
   width: auto !important;
+  min-width: 0;
+  overflow-x: auto;
 }
 
 .top-nav li { margin: 0 !important; padding: 0 !important; }
